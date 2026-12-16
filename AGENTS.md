@@ -22,3 +22,7 @@
 
 6. **Git Workflow**:
    - Commit incrementally after each feature/module. Never bundle the entire app into a single commit.
+
+7. **Routing (`go_router`)**:
+   - All navigation must use `go_router` configured in `lib/core/routes/app_router.dart`.
+   - Never use `Navigator.push` / `Navigator.pop` directly in `views/`; use `context.go()` or `context.push()` with defined route paths/names.
