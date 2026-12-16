@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:totalx/core/constants/app_colors.dart';
 import 'package:totalx/core/constants/app_strings.dart';
 import 'package:totalx/core/errors/app_exception.dart';
+import 'package:totalx/core/routes/app_router.dart';
 import 'package:totalx/data/models/user_model.dart';
+import 'package:totalx/view_models/auth_view_model.dart';
 import 'package:totalx/view_models/user_view_model.dart';
 import 'package:totalx/views/widgets/add_user_dialog.dart';
 import 'package:totalx/views/widgets/loading_indicator.dart';
@@ -147,6 +150,64 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          title: Text(
+            AppStrings.logoutTitle,
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          content: Text(
+            AppStrings.logoutConfirmMessage,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.cancelButtonFg,
+              ),
+              child: const Text(AppStrings.cancelLabel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.errorRed,
+                foregroundColor: AppColors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+              child: const Text(AppStrings.logoutTitle),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+    await context.read<UserViewModel>().clearAllData();
+    if (!mounted) return;
+    await context.read<AuthViewModel>().logout();
+    if (mounted) {
+      context.go(AppRoutes.welcome);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<UserViewModel>();
@@ -187,6 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
             location: vm.location,
             isLoading: vm.isLoadingLocation,
             onTap: vm.loadCurrentLocation,
+            onLogout: _confirmLogout,
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(8.w, 12.h, 12.w, 0),

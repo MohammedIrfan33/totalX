@@ -34,4 +34,8 @@ class UserRepository {
     }
     await _databaseHelper.insertUser(user);
   }
+
+  Future<void> clearUsers() async {
+    await _databaseHelper.clearUsers();
+  }
 }

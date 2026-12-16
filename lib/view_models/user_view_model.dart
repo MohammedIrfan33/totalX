@@ -190,6 +190,24 @@ class UserViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> clearAllData() async {
+    _searchDebounce?.cancel();
+    _errorMessage = null;
+    try {
+      await _repository.clearUsers();
+      _users.clear();
+      _searchQuery = '';
+      _ageFilter = AgeFilter.all;
+      _currentPage = 0;
+      _hasMore = true;
+      _listErrorMessage = null;
+    } catch (e) {
+      _errorMessage = ErrorHandler.getMessage(e);
+    } finally {
+      notifyListeners();
+    }
+  }
+
   void clearError() {
     if (_errorMessage != null) {
       _errorMessage = null;

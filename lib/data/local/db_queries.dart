@@ -30,6 +30,8 @@ abstract final class DbQueries {
     ) VALUES (?, ?, ?, ?, ?, ?)
   ''';
 
+  static const String deleteAllUsers = 'DELETE FROM $usersTable';
+
   static ({String sql, List<Object?> args}) selectUsers({
     required int limit,
     required int offset,

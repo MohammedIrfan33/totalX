@@ -102,6 +102,17 @@ class DatabaseHelper {
     }
   }
 
+  Future<void> clearUsers() async {
+    try {
+      final db = await database;
+      await db.rawDelete(DbQueries.deleteAllUsers);
+    } on AppException {
+      rethrow;
+    } catch (_) {
+      throw const StorageException(AppStrings.storageError);
+    }
+  }
+
   Future<void> close() async {
     final db = _database;
     _database = null;

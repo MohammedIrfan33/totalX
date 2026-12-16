@@ -86,6 +86,9 @@ void main() {
       );
       expect(searched.length, 1);
       expect(searched.first.name, 'Zara Ali');
+
+      await repo.clearUsers();
+      expect(await repo.fetchUsers(page: 0, limit: 10), isEmpty);
     });
   });
 }

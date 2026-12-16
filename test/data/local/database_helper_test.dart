@@ -79,6 +79,9 @@ void main() {
         filter: AgeFilter.younger,
       );
       expect(younger.length, 2);
+
+      await dbHelper.clearUsers();
+      expect(await dbHelper.fetchUsers(page: 0, limit: 10), isEmpty);
     });
   });
 }

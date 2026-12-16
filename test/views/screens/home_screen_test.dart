@@ -4,13 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:totalx/core/constants/app_constants.dart';
 import 'package:totalx/core/errors/app_exception.dart';
 import 'package:totalx/core/services/location_service.dart';
+import 'package:totalx/core/services/msg91_auth_service.dart';
 import 'package:totalx/data/models/user_model.dart';
 import 'package:totalx/data/repositories/user_repository.dart';
+import 'package:totalx/main.dart';
+import 'package:totalx/view_models/auth_view_model.dart';
 import 'package:totalx/view_models/user_view_model.dart';
 import 'package:totalx/views/screens/home_screen.dart';
+import 'package:totalx/views/screens/welcome_screen.dart';
 
 class _FakeUserRepository extends UserRepository {
   _FakeUserRepository({List<AppUser>? seed, this.shouldFail = false})
@@ -61,6 +66,11 @@ class _FakeUserRepository extends UserRepository {
   @override
   Future<void> addUser(AppUser user) async {
     _users.insert(0, user);
+  }
+
+  @override
+  Future<void> clearUsers() async {
+    _users.clear();
   }
 }
 
@@ -245,5 +255,63 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Martin Dokidis'), findsOneWidget);
+  });
+
+  testWidgets(
+      'HomeScreen shows logout confirmation, clears data and navigates to Welcome',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'auth_is_logged_in': true,
+      'auth_phone_number': '919876543210',
+    });
+
+    final authService = Msg91AuthService();
+    final authViewModel = AuthViewModel(authService);
+    await authViewModel.checkSession();
+
+    final repo = _FakeUserRepository();
+    final locationService = LocationService(
+      isLocationServiceEnabled: () async => true,
+      checkPermission: () async => LocationPermission.whileInUse,
+      getCurrentPosition: () async => Position(
+        longitude: 75.7804,
+        latitude: 11.2588,
+        timestamp: DateTime(2026),
+        accuracy: 10,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      ),
+      placemarkLookup: (_, _) async => const [
+        Placemark(locality: 'Kozhikode', administrativeArea: 'Kerala'),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MyApp(
+        authViewModel: authViewModel,
+        userRepository: repo,
+        locationService: locationService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.logout_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Are you sure you want to log out?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Log out'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    expect(await authService.isLoggedIn(), isFalse);
+    expect(await authService.getSavedPhone(), isNull);
+    expect(await repo.fetchUsers(page: 0), isEmpty);
   });
 }

@@ -63,4 +63,9 @@ abstract final class AppStrings {
   static const String galleryLabel = 'Gallery';
   static const String imagePickFailed =
       'Unable to pick image. Please check camera or gallery permissions.';
+
+  // Logout strings
+  static const String logoutTitle = 'Log out';
+  static const String logoutConfirmMessage =
+      'Are you sure you want to log out?';
 }

@@ -133,5 +133,16 @@ void main() {
       await vm.handleLocationAction();
       expect(openedAppSettings, isTrue);
     });
+
+    test('clearAllData clears SQLite users and resets state', () async {
+      final vm = UserViewModel(repo);
+      await vm.loadInitialUsers();
+      expect(vm.users, isNotEmpty);
+
+      await vm.clearAllData();
+      expect(vm.users, isEmpty);
+      expect(vm.ageFilter, AgeFilter.all);
+      expect(vm.searchQuery, isEmpty);
+    });
   });
 }
