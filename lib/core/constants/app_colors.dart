@@ -13,4 +13,10 @@ abstract final class AppColors {
   static const textSecondary = Color(0xFF7D7D7D);
   static const welcomeBlue = Color(0xFF295F96);
   static const linkBlue = Color(0xFF99B5F0);
+  static const iconTileBackground = Color(0xFFECF0FE);
+  static const darkNavy = Color(0xFF171C2B);
+  static const subtitleSlate = Color(0xFF51596A);
+  static const backButtonBorder = Color(0xFFCED4E0);
+  static const primaryLink = Color(0xFF2E48C7);
+  static const otpBorder = Color(0xFFB6BECC);
 }

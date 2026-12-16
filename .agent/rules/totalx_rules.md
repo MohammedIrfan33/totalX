@@ -36,4 +36,5 @@ trigger: always_on
    - Present the plan to the user and ask for explicit permission/approval each time before starting the implementation phase.
 
 9. **Testing & Verification**:
+   - Always write unit/widget test cases for every new widget, screen, ViewModel, or feature you create.
    - Run `flutter test` (and `flutter analyze` where applicable) after each implemented change or feature to verify everything passes without regressions.
