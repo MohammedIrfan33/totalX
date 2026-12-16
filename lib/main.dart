@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -12,9 +13,11 @@ import 'package:totalx/view_models/auth_view_model.dart';
 import 'package:totalx/view_models/user_view_model.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   final authViewModel = AuthViewModel(Msg91AuthService());
   await authViewModel.checkSession();
+  FlutterNativeSplash.remove();
   runApp(MyApp(authViewModel: authViewModel));
 }
 
