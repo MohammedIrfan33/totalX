@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/errors/error_handler.dart';
-import '../models/user_model.dart';
-import '../repositories/user_repository.dart';
+import '../data/models/user_model.dart';
+import '../data/repositories/user_repository.dart';
 
 /// ViewModel managing user list, lazy loading, search, age sorting, and adding users.
 class UserViewModel extends ChangeNotifier {
