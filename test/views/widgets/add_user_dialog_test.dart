@@ -45,19 +45,24 @@ void main() {
     await tester.pump();
     expect(photoPicked, isTrue);
 
+    await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await tester.pump();
     expect(find.text('Enter a name'), findsOneWidget);
     expect(find.text('Enter a valid age'), findsOneWidget);
+    expect(find.text('Enter a valid mobile number'), findsOneWidget);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Zara Ali');
     await tester.enterText(fields.at(1), '26');
+    await tester.enterText(fields.at(2), '9876543210');
+    await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(result, isNotNull);
     expect(result!.name, 'Zara Ali');
     expect(result!.age, 26);
+    expect(result!.phone, '9876543210');
   });
 }

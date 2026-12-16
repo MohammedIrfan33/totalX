@@ -27,7 +27,7 @@ abstract final class AppStrings {
   // Home screen strings
   static const String defaultLocation = 'Kozhikode, Kerala';
   static const String usersListTitle = 'Users Lists';
-  static const String searchByNameHint = 'search by name';
+  static const String searchByNameHint = 'Search by name or phone';
   static const String noUsersFound = 'No users found';
   static const String noUsersSubtitle = 'Tap + to add a new user.';
   static const String noFilteredUsersSubtitle =
@@ -53,6 +53,7 @@ abstract final class AppStrings {
   static const String addNewUserTitle = 'Add A New User';
   static const String nameLabel = 'Name';
   static const String ageLabel = 'Age';
+  static const String phoneLabel = 'Phone Number';
   static const String cancelLabel = 'Cancel';
   static const String saveLabel = 'Save';
   static const String enterNameError = 'Enter a name';

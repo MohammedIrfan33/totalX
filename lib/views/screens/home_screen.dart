@@ -192,8 +192,10 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.fromLTRB(8.w, 12.h, 12.w, 0),
             child: UserSearchBar(
               controller: _search,
+              hasActiveFilter: vm.ageFilter != AgeFilter.all,
               onChanged: (query) =>
-                  context.read<UserViewModel>().searchUsers(query),
+                  context.read<UserViewModel>().onSearchChanged(query),
+              onClear: () => context.read<UserViewModel>().searchUsers(''),
               onFilter: _showFilterSheet,
             ),
           ),

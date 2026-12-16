@@ -31,12 +31,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('All'), findsOneWidget);
-    expect(find.text('Age: Below 25'), findsOneWidget);
-    expect(find.text('Age: Above 25'), findsOneWidget);
+    expect(find.text('Age: Elder (60+)'), findsOneWidget);
+    expect(find.text('Age: Younger (< 60)'), findsOneWidget);
 
-    await tester.tap(find.text('Age: Below 25'));
+    await tester.tap(find.text('Age: Elder (60+)'));
     await tester.pumpAndSettle();
 
-    expect(selected, AgeFilter.below25);
+    expect(selected, AgeFilter.elder);
   });
 }

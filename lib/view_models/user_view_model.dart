@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:totalx/core/constants/app_constants.dart';
@@ -33,6 +35,7 @@ class UserViewModel extends ChangeNotifier {
   LocationIssue? _locationIssue;
   String? _errorMessage;
   String? _listErrorMessage;
+  Timer? _searchDebounce;
 
   List<AppUser> get users => List.unmodifiable(_users);
   bool get isLoading => _isLoading;
@@ -137,7 +140,16 @@ class UserViewModel extends ChangeNotifier {
     }
   }
 
+  void onSearchChanged(
+    String query, {
+    Duration delay = const Duration(milliseconds: 300),
+  }) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(delay, () => searchUsers(query));
+  }
+
   Future<void> searchUsers(String query) async {
+    _searchDebounce?.cancel();
     _searchQuery = query;
     await loadInitialUsers();
   }
@@ -183,5 +195,11 @@ class UserViewModel extends ChangeNotifier {
       _errorMessage = null;
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
   }
 }

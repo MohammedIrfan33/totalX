@@ -1,11 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:totalx/core/constants/app_constants.dart';
 
 enum AgeFilter {
   all('All'),
-  below25('Age: Below 25'),
-  above25('Age: Above 25');
+  elder('Age: Elder (60+)'),
+  younger('Age: Younger (< 60)');
 
   const AgeFilter(this.label);
 
@@ -13,8 +14,8 @@ enum AgeFilter {
 
   bool matches(int age) => switch (this) {
         AgeFilter.all => true,
-        AgeFilter.below25 => age < 25,
-        AgeFilter.above25 => age > 25,
+        AgeFilter.elder => age >= AppConstants.elderAgeThreshold,
+        AgeFilter.younger => age < AppConstants.elderAgeThreshold,
       };
 }
 
@@ -23,6 +24,7 @@ class AppUser {
     required this.id,
     required this.name,
     required this.age,
+    this.phone = '',
     this.photo,
     this.photoPath,
   });
@@ -30,6 +32,7 @@ class AppUser {
   final String id;
   final String name;
   final int age;
+  final String phone;
   final ImageProvider? photo;
   final String? photoPath;
 
@@ -39,6 +42,7 @@ class AppUser {
       id: map['id'].toString(),
       name: map['name'] as String? ?? '',
       age: (map['age'] as num?)?.toInt() ?? 0,
+      phone: map['phone'] as String? ?? '',
       photoPath: path,
       photo: path != null && path.isNotEmpty ? FileImage(File(path)) : null,
     );
@@ -51,6 +55,7 @@ class AppUser {
       'id': id,
       'name': name,
       'age': age,
+      'phone': phone,
       'photo_path': resolvedPath,
       'created_at': createdAt ?? DateTime.now().microsecondsSinceEpoch,
     };
@@ -60,6 +65,7 @@ class AppUser {
     String? id,
     String? name,
     int? age,
+    String? phone,
     ImageProvider? photo,
     String? photoPath,
   }) {
@@ -67,6 +73,7 @@ class AppUser {
       id: id ?? this.id,
       name: name ?? this.name,
       age: age ?? this.age,
+      phone: phone ?? this.phone,
       photo: photo ?? this.photo,
       photoPath: photoPath ?? this.photoPath,
     );

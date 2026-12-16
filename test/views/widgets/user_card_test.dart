@@ -13,7 +13,12 @@ void main() {
         builder: (_, _) => const MaterialApp(
           home: Scaffold(
             body: UserCard(
-              user: AppUser(id: '1', name: 'Martin Dokidis', age: 34),
+              user: AppUser(
+                id: '1',
+                name: 'Martin Dokidis',
+                age: 34,
+                phone: '9876543210',
+              ),
             ),
           ),
         ),
@@ -22,6 +27,7 @@ void main() {
 
     expect(find.text('Martin Dokidis'), findsOneWidget);
     expect(find.text('Age: 34'), findsOneWidget);
+    expect(find.text('9876543210'), findsOneWidget);
     expect(find.text('M'), findsOneWidget);
   });
 }

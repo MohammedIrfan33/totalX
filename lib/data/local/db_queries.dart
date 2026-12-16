@@ -1,3 +1,4 @@
+import 'package:totalx/core/constants/app_constants.dart';
 import 'package:totalx/data/models/user_model.dart';
 
 abstract final class DbQueries {
@@ -8,6 +9,7 @@ abstract final class DbQueries {
   static const String colId = 'id';
   static const String colName = 'name';
   static const String colAge = 'age';
+  static const String colPhone = 'phone';
   static const String colPhotoPath = 'photo_path';
   static const String colCreatedAt = 'created_at';
 
@@ -16,6 +18,7 @@ abstract final class DbQueries {
       $colId TEXT PRIMARY KEY,
       $colName TEXT NOT NULL,
       $colAge INTEGER NOT NULL,
+      $colPhone TEXT NOT NULL DEFAULT '',
       $colPhotoPath TEXT,
       $colCreatedAt INTEGER NOT NULL
     )
@@ -23,8 +26,8 @@ abstract final class DbQueries {
 
   static const String insertUser = '''
     INSERT OR REPLACE INTO $usersTable (
-      $colId, $colName, $colAge, $colPhotoPath, $colCreatedAt
-    ) VALUES (?, ?, ?, ?, ?)
+      $colId, $colName, $colAge, $colPhone, $colPhotoPath, $colCreatedAt
+    ) VALUES (?, ?, ?, ?, ?, ?)
   ''';
 
   static ({String sql, List<Object?> args}) selectUsers({
@@ -38,19 +41,19 @@ abstract final class DbQueries {
 
     final normalizedQuery = query.trim().toLowerCase();
     if (normalizedQuery.isNotEmpty) {
-      conditions.add('LOWER($colName) LIKE ?');
-      args.add('%$normalizedQuery%');
+      conditions.add('(LOWER($colName) LIKE ? OR LOWER($colPhone) LIKE ?)');
+      args.addAll(['%$normalizedQuery%', '%$normalizedQuery%']);
     }
 
     switch (filter) {
       case AgeFilter.all:
         break;
-      case AgeFilter.below25:
+      case AgeFilter.elder:
+        conditions.add('$colAge >= ?');
+        args.add(AppConstants.elderAgeThreshold);
+      case AgeFilter.younger:
         conditions.add('$colAge < ?');
-        args.add(25);
-      case AgeFilter.above25:
-        conditions.add('$colAge > ?');
-        args.add(25);
+        args.add(AppConstants.elderAgeThreshold);
     }
 
     final whereClause =
@@ -59,7 +62,7 @@ abstract final class DbQueries {
     args.addAll([limit, offset]);
 
     final sql = '''
-      SELECT $colId, $colName, $colAge, $colPhotoPath, $colCreatedAt
+      SELECT $colId, $colName, $colAge, $colPhone, $colPhotoPath, $colCreatedAt
       FROM $usersTable
       $whereClause
       ORDER BY $colCreatedAt DESC

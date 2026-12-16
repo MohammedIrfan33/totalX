@@ -17,8 +17,18 @@ class _FakeUserRepository extends UserRepository {
       : _users = List<AppUser>.from(
           seed ??
               const [
-                AppUser(id: '1', name: 'Martin Dokidis', age: 34),
-                AppUser(id: '2', name: 'Cristofer Lipshutz', age: 65),
+                AppUser(
+                  id: '1',
+                  name: 'Martin Dokidis',
+                  age: 34,
+                  phone: '9876543210',
+                ),
+                AppUser(
+                  id: '2',
+                  name: 'Cristofer Lipshutz',
+                  age: 65,
+                  phone: '9988776655',
+                ),
               ],
         );
 
@@ -38,7 +48,9 @@ class _FakeUserRepository extends UserRepository {
     final q = query.trim().toLowerCase();
     final filtered = _users
         .where((u) =>
-            (q.isEmpty || u.name.toLowerCase().contains(q)) &&
+            (q.isEmpty ||
+                u.name.toLowerCase().contains(q) ||
+                u.phone.toLowerCase().contains(q)) &&
             filter.matches(u.age))
         .toList();
     final start = page * limit;
@@ -97,23 +109,43 @@ void main() {
     expect(find.text('Martin Dokidis'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Cristofer');
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
 
     expect(find.text('Cristofer Lipshutz'), findsOneWidget);
     expect(find.text('Martin Dokidis'), findsNothing);
 
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.text('Martin Dokidis'), findsOneWidget);
+
     await tester.tap(find.byIcon(Icons.filter_list));
     await tester.pumpAndSettle();
 
-    expect(find.text('Age: Above 25'), findsOneWidget);
+    expect(find.text('Age: Elder (60+)'), findsOneWidget);
 
-    // Dismiss sort sheet and clear search.
-    await tester.tapAt(const Offset(10, 10));
+    // Select Age: Elder (60+) and verify filtering works via Provider.
+    await tester.tap(find.text('Age: Elder (60+)'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '');
+    expect(find.text('Martin Dokidis'), findsNothing);
+    expect(find.text('Cristofer Lipshutz'), findsOneWidget);
+
+    // Search by phone number.
+    await tester.tap(find.byIcon(Icons.filter_list));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
 
-    // Tap FAB to open AddUserDialog and add a new user.
+    await tester.enterText(find.byType(TextField), '987654');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Martin Dokidis'), findsOneWidget);
+    expect(find.text('Cristofer Lipshutz'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    // Tap FAB to open AddUserDialog and add a new user with phone.
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(find.text('Add A New User'), findsOneWidget);
@@ -124,6 +156,8 @@ void main() {
     );
     await tester.enterText(dialogFields.at(0), 'Zara Ali');
     await tester.enterText(dialogFields.at(1), '26');
+    await tester.enterText(dialogFields.at(2), '9000011111');
+    await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 

@@ -67,6 +67,7 @@ class DatabaseHelper {
           map[DbQueries.colId],
           map[DbQueries.colName],
           map[DbQueries.colAge],
+          map[DbQueries.colPhone],
           map[DbQueries.colPhotoPath],
           map[DbQueries.colCreatedAt],
         ],

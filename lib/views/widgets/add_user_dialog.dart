@@ -22,12 +22,14 @@ class _AddUserDialogState extends State<AddUserDialog> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _age = TextEditingController();
+  final _phone = TextEditingController();
   ImageProvider? _photo;
 
   @override
   void dispose() {
     _name.dispose();
     _age.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -44,6 +46,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         name: _name.text.trim(),
         age: int.parse(_age.text),
+        phone: _phone.text.trim(),
         photo: _photo,
         photoPath: _photo is FileImage ? (_photo! as FileImage).file.path : null,
       ),
@@ -94,10 +97,22 @@ class _AddUserDialogState extends State<AddUserDialog> {
                   controller: _age,
                   validator: Validators.validateAge,
                   keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.next,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(3),
+                  ],
+                ),
+                SizedBox(height: 13.h),
+                LabeledTextField(
+                  label: AppStrings.phoneLabel,
+                  controller: _phone,
+                  validator: Validators.validatePhone,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(15),
                   ],
                   onSubmitted: (_) => _save(),
                 ),

@@ -50,6 +50,19 @@ class UserCard extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
+                if (user.phone.isNotEmpty) ...[
+                  SizedBox(height: 4.h),
+                  Text(
+                    user.phone,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: nameStyle.copyWith(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
                 SizedBox(height: 6.h),
               ],
             ),

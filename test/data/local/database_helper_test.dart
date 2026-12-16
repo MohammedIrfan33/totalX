@@ -20,16 +20,31 @@ void main() {
   });
 
   group('DatabaseHelper (SQLite)', () {
-    test('inserts and fetches users with pagination, search, and age filter',
+    test('inserts and fetches users with name/phone search and age filter',
         () async {
       await dbHelper.insertUser(
-        const AppUser(id: '1', name: 'Martin Dokidis', age: 34),
+        const AppUser(
+          id: '1',
+          name: 'Martin Dokidis',
+          age: 34,
+          phone: '9876543210',
+        ),
       );
       await dbHelper.insertUser(
-        const AppUser(id: '2', name: 'Meera Krishnan', age: 22),
+        const AppUser(
+          id: '2',
+          name: 'Meera Krishnan',
+          age: 22,
+          phone: '9123456789',
+        ),
       );
       await dbHelper.insertUser(
-        const AppUser(id: '3', name: 'Cristofer Lipshutz', age: 65),
+        const AppUser(
+          id: '3',
+          name: 'Cristofer Lipshutz',
+          age: 65,
+          phone: '9988776655',
+        ),
       );
 
       final all = await dbHelper.fetchUsers(page: 0, limit: 10);
@@ -40,25 +55,30 @@ void main() {
       expect(page0.length, 2);
       expect(page1.length, 1);
 
-      final searched =
+      final byName =
           await dbHelper.fetchUsers(page: 0, limit: 10, query: 'martin');
-      expect(searched.length, 1);
-      expect(searched.first.name, 'Martin Dokidis');
+      expect(byName.length, 1);
+      expect(byName.first.name, 'Martin Dokidis');
 
-      final below25 = await dbHelper.fetchUsers(
+      final byPhone =
+          await dbHelper.fetchUsers(page: 0, limit: 10, query: '998877');
+      expect(byPhone.length, 1);
+      expect(byPhone.first.name, 'Cristofer Lipshutz');
+
+      final elder = await dbHelper.fetchUsers(
         page: 0,
         limit: 10,
-        filter: AgeFilter.below25,
+        filter: AgeFilter.elder,
       );
-      expect(below25.length, 1);
-      expect(below25.first.name, 'Meera Krishnan');
+      expect(elder.length, 1);
+      expect(elder.first.name, 'Cristofer Lipshutz');
 
-      final above25 = await dbHelper.fetchUsers(
+      final younger = await dbHelper.fetchUsers(
         page: 0,
         limit: 10,
-        filter: AgeFilter.above25,
+        filter: AgeFilter.younger,
       );
-      expect(above25.length, 2);
+      expect(younger.length, 2);
     });
   });
 }

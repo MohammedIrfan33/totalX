@@ -27,7 +27,8 @@ void main() {
         AppUser(
           id: '$i',
           name: i == 1 ? 'Martin Dokidis' : 'User $i',
-          age: i <= 3 ? 22 : 35,
+          age: i <= 3 ? 65 : 35,
+          phone: '98765432${i.toString().padLeft(2, '0')}',
         ),
       );
     }
@@ -56,9 +57,28 @@ void main() {
       await vm.searchUsers('Martin');
       expect(vm.users.length, 1);
 
+      await vm.searchUsers('9876543201');
+      expect(vm.users.length, 1);
+      expect(vm.users.first.name, 'Martin Dokidis');
+
       await vm.searchUsers('');
-      await vm.setAgeFilter(AgeFilter.above25);
-      expect(vm.users.every((u) => u.age > 25), isTrue);
+      await vm.setAgeFilter(AgeFilter.elder);
+      expect(vm.users.every((u) => u.age >= 60), isTrue);
+
+      await vm.clearFilters();
+      expect(vm.ageFilter, AgeFilter.all);
+      expect(vm.users.length, 10);
+    });
+
+    test('onSearchChanged debounces rapid queries', () async {
+      final vm = UserViewModel(repo);
+
+      vm.onSearchChanged('User', delay: const Duration(milliseconds: 50));
+      vm.onSearchChanged('Martin', delay: const Duration(milliseconds: 50));
+
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(vm.users.length, 1);
+      expect(vm.users.first.name, 'Martin Dokidis');
     });
 
     test('loadCurrentLocation updates location from LocationService', () async {

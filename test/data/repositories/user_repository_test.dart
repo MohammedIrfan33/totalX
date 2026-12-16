@@ -22,7 +22,8 @@ void main() {
         AppUser(
           id: '$i',
           name: i == 1 ? 'Martin Dokidis' : 'User $i',
-          age: i <= 3 ? 20 + i : 30 + i,
+          age: i <= 3 ? 65 : 30 + i,
+          phone: '98765432${i.toString().padLeft(2, '0')}',
         ),
       );
     }
@@ -41,37 +42,47 @@ void main() {
       expect(page1.length, 2);
     });
 
-    test('filters by query and ageFilter', () async {
-      final below25 = await repo.fetchUsers(
+    test('filters by name/phone query and ageFilter (60+ / < 60)', () async {
+      final elder = await repo.fetchUsers(
         page: 0,
         limit: 20,
-        filter: AgeFilter.below25,
+        filter: AgeFilter.elder,
       );
-      expect(below25.every((u) => u.age < 25), isTrue);
+      expect(elder.every((u) => u.age >= 60), isTrue);
 
-      final above25 = await repo.fetchUsers(
+      final younger = await repo.fetchUsers(
         page: 0,
         limit: 20,
-        filter: AgeFilter.above25,
+        filter: AgeFilter.younger,
       );
-      expect(above25.every((u) => u.age > 25), isTrue);
+      expect(younger.every((u) => u.age < 60), isTrue);
 
-      final martin = await repo.fetchUsers(
+      final byName = await repo.fetchUsers(
         page: 0,
         limit: 20,
         query: 'martin',
       );
-      expect(martin.length, 1);
-      expect(martin.first.name, 'Martin Dokidis');
+      expect(byName.length, 1);
+      expect(byName.first.name, 'Martin Dokidis');
+
+      final byPhone = await repo.fetchUsers(
+        page: 0,
+        limit: 20,
+        query: '9876543201',
+      );
+      expect(byPhone.length, 1);
+      expect(byPhone.first.name, 'Martin Dokidis');
     });
 
     test('addUser inserts new user into SQLite', () async {
-      await repo.addUser(const AppUser(id: '99', name: 'Zara Ali', age: 25));
+      await repo.addUser(
+        const AppUser(id: '99', name: 'Zara Ali', age: 25, phone: '9000011111'),
+      );
 
       final searched = await repo.fetchUsers(
         page: 0,
         limit: 10,
-        query: 'Zara',
+        query: '9000011111',
       );
       expect(searched.length, 1);
       expect(searched.first.name, 'Zara Ali');
