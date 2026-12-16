@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app uses your location to display your current city in the header.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera to take a profile photo for new users.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app accesses your photo library to pick a profile photo for new users.</string>
 </dict>
 </plist>

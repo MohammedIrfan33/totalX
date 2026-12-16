@@ -19,4 +19,23 @@ abstract final class AppColors {
   static const backButtonBorder = Color(0xFFCED4E0);
   static const primaryLink = Color(0xFF2E48C7);
   static const otpBorder = Color(0xFFB6BECC);
+
+  static const homeBackground = Color(0xFFEBEBEB);
+  static const searchFill = Color(0xFFF1F1F1);
+  static const searchBorder = Color(0xFFADADAD);
+  static const searchHint = Color(0xFF919191);
+  static const sectionTitle = Color(0xFF474747);
+  static const avatarFallback = Color(0xFFE0E0E0);
+  static const cardShadow = Color(0x40000000);
+
+  static const cancelButtonBg = Color(0xFFE5E5E5);
+  static const cancelButtonFg = Color(0xFF7F7F7F);
+  static const primaryBlue = Color(0xFF3E80F7);
+  static const dialogLabel = Color(0xFF888888);
+  static const avatarBlue = Color(0xFF4A8AF7);
+  static const cameraOverlay = Color(0xBF0F2560);
+  static const inputBorder = Color(0xFFE0E0E0);
+  static const errorRed = Color(0xFFD32F2F);
+  static const sortSelectedBlue = Color(0xFF3F71E9);
+  static const sortUnselectedBorder = Color(0xFFCCCCCC);
 }

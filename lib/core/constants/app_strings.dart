@@ -23,4 +23,39 @@ abstract final class AppStrings {
       'Unable to access local storage.';
   static const String genericError =
       'Something went wrong. Please try again.';
+
+  // Home screen strings
+  static const String defaultLocation = 'Kozhikode, Kerala';
+  static const String usersListTitle = 'Users Lists';
+  static const String searchByNameHint = 'search by name';
+  static const String noUsersFound = 'No users found';
+  static const String filterTitle = 'Sort';
+  static const String filterAll = 'All';
+  static const String filterElder = 'Age: Elder';
+  static const String filterYounger = 'Age: Younger';
+
+  // Location strings
+  static const String openSettings = 'Settings';
+  static const String locationServicesDisabled =
+      'Location services are disabled. Please enable GPS.';
+  static const String locationPermissionDenied =
+      'Location permission denied. Tap Retry to allow.';
+  static const String locationPermissionDeniedForever =
+      'Location permission permanently denied. Enable it in Settings.';
+  static const String locationFetchFailed =
+      'Unable to fetch current location.';
+
+  // Add user dialog strings
+  static const String addNewUserTitle = 'Add A New User';
+  static const String nameLabel = 'Name';
+  static const String ageLabel = 'Age';
+  static const String cancelLabel = 'Cancel';
+  static const String saveLabel = 'Save';
+  static const String enterNameError = 'Enter a name';
+  static const String enterValidAgeError = 'Enter a valid age';
+  static const String choosePhotoSource = 'Choose photo source';
+  static const String cameraLabel = 'Camera';
+  static const String galleryLabel = 'Gallery';
+  static const String imagePickFailed =
+      'Unable to pick image. Please check camera or gallery permissions.';
 }

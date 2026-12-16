@@ -3,6 +3,19 @@ import 'package:totalx/core/utils/validators.dart';
 
 void main() {
   group('Validators', () {
+    test('validateName rejects empty and accepts non-empty names', () {
+      expect(Validators.validateName(null), isNotNull);
+      expect(Validators.validateName('   '), isNotNull);
+      expect(Validators.validateName('Martin'), isNull);
+    });
+
+    test('validateAge rejects invalid ages and accepts 1..120', () {
+      expect(Validators.validateAge('0'), isNotNull);
+      expect(Validators.validateAge('121'), isNotNull);
+      expect(Validators.validateAge('abc'), isNotNull);
+      expect(Validators.validateAge('25'), isNull);
+    });
+
     test('validatePhone rejects empty or short numbers', () {
       expect(Validators.validatePhone(null), isNotNull);
       expect(Validators.validatePhone(''), isNotNull);
