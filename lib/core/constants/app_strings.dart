@@ -29,6 +29,10 @@ abstract final class AppStrings {
   static const String usersListTitle = 'Users Lists';
   static const String searchByNameHint = 'search by name';
   static const String noUsersFound = 'No users found';
+  static const String noUsersSubtitle = 'Tap + to add a new user.';
+  static const String noFilteredUsersSubtitle =
+      'Try clearing your search or sort filter.';
+  static const String clearFilters = 'Clear filters';
   static const String filterTitle = 'Sort';
   static const String filterAll = 'All';
   static const String filterElder = 'Age: Elder';

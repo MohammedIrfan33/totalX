@@ -11,6 +11,7 @@ import 'package:totalx/views/widgets/add_user_dialog.dart';
 import 'package:totalx/views/widgets/loading_indicator.dart';
 import 'package:totalx/views/widgets/location_header.dart';
 import 'package:totalx/views/widgets/sort_sheet.dart';
+import 'package:totalx/views/widgets/state_message_view.dart';
 import 'package:totalx/views/widgets/user_card.dart';
 import 'package:totalx/views/widgets/user_search_bar.dart';
 
@@ -213,30 +214,50 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 if (vm.isLoading)
                   const LoadingIndicator()
+                else if (vm.users.isEmpty && vm.listErrorMessage != null)
+                  StateMessageView(
+                    icon: Icons.error_outline_rounded,
+                    title: vm.listErrorMessage!,
+                    actionLabel: AppStrings.retry,
+                    onAction: vm.loadInitialUsers,
+                    isError: true,
+                  )
                 else if (vm.users.isEmpty)
-                  Center(
-                    child: Text(
-                      AppStrings.noUsersFound,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
+                  StateMessageView(
+                    icon: Icons.people_outline_rounded,
+                    title: AppStrings.noUsersFound,
+                    subtitle: vm.hasActiveFilters
+                        ? AppStrings.noFilteredUsersSubtitle
+                        : AppStrings.noUsersSubtitle,
+                    actionLabel: vm.hasActiveFilters
+                        ? AppStrings.clearFilters
+                        : null,
+                    onAction: vm.hasActiveFilters
+                        ? () {
+                            _search.clear();
+                            vm.clearFilters();
+                          }
+                        : null,
                   )
                 else
-                  ListView.separated(
-                    controller: _scrollController,
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 120.h),
-                    itemCount: vm.users.length + (vm.isLoadingMore ? 1 : 0),
-                    separatorBuilder: (_, _) => SizedBox(height: 8.h),
-                    itemBuilder: (_, index) {
-                      if (index >= vm.users.length) {
-                        return const LoadingIndicator();
-                      }
-                      return UserCard(user: vm.users[index]);
-                    },
+                  RefreshIndicator(
+                    color: AppColors.ink,
+                    onRefresh: vm.loadInitialUsers,
+                    child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      controller: _scrollController,
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 120.h),
+                      itemCount: vm.users.length + (vm.isLoadingMore ? 1 : 0),
+                      separatorBuilder: (_, _) => SizedBox(height: 8.h),
+                      itemBuilder: (_, index) {
+                        if (index >= vm.users.length) {
+                          return const LoadingIndicator();
+                        }
+                        return UserCard(user: vm.users[index]);
+                      },
+                    ),
                   ),
                 Positioned(
                   right: 9.w,

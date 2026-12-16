@@ -5,6 +5,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 import 'package:totalx/core/constants/app_constants.dart';
+import 'package:totalx/core/errors/app_exception.dart';
 import 'package:totalx/core/services/location_service.dart';
 import 'package:totalx/data/models/user_model.dart';
 import 'package:totalx/data/repositories/user_repository.dart';
@@ -12,10 +13,17 @@ import 'package:totalx/view_models/user_view_model.dart';
 import 'package:totalx/views/screens/home_screen.dart';
 
 class _FakeUserRepository extends UserRepository {
-  final List<AppUser> _users = [
-    const AppUser(id: '1', name: 'Martin Dokidis', age: 34),
-    const AppUser(id: '2', name: 'Cristofer Lipshutz', age: 65),
-  ];
+  _FakeUserRepository({List<AppUser>? seed, this.shouldFail = false})
+      : _users = List<AppUser>.from(
+          seed ??
+              const [
+                AppUser(id: '1', name: 'Martin Dokidis', age: 34),
+                AppUser(id: '2', name: 'Cristofer Lipshutz', age: 65),
+              ],
+        );
+
+  final List<AppUser> _users;
+  bool shouldFail;
 
   @override
   Future<List<AppUser>> fetchUsers({
@@ -24,6 +32,9 @@ class _FakeUserRepository extends UserRepository {
     String query = '',
     AgeFilter filter = AgeFilter.all,
   }) async {
+    if (shouldFail) {
+      throw const StorageException('Database read error');
+    }
     final q = query.trim().toLowerCase();
     final filtered = _users
         .where((u) =>
@@ -117,5 +128,88 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Zara Ali'), findsOneWidget);
+  });
+
+  testWidgets('HomeScreen displays empty state when no users exist',
+      (tester) async {
+    final locationService = LocationService(
+      isLocationServiceEnabled: () async => true,
+      checkPermission: () async => LocationPermission.whileInUse,
+      getCurrentPosition: () async => Position(
+        longitude: 75.7804,
+        latitude: 11.2588,
+        timestamp: DateTime(2026),
+        accuracy: 10,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      ),
+      placemarkLookup: (_, _) async => const [
+        Placemark(locality: 'Kozhikode', administrativeArea: 'Kerala'),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => UserViewModel(
+          _FakeUserRepository(seed: const []),
+          locationService: locationService,
+        ),
+        child: ScreenUtilInit(
+          designSize: const Size(411.43, 911.24),
+          builder: (_, _) => const MaterialApp(home: HomeScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No users found'), findsOneWidget);
+    expect(find.text('Tap + to add a new user.'), findsOneWidget);
+  });
+
+  testWidgets('HomeScreen displays inline error state and retries',
+      (tester) async {
+    final repo = _FakeUserRepository(shouldFail: true);
+    final locationService = LocationService(
+      isLocationServiceEnabled: () async => true,
+      checkPermission: () async => LocationPermission.whileInUse,
+      getCurrentPosition: () async => Position(
+        longitude: 75.7804,
+        latitude: 11.2588,
+        timestamp: DateTime(2026),
+        accuracy: 10,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      ),
+      placemarkLookup: (_, _) async => const [
+        Placemark(locality: 'Kozhikode', administrativeArea: 'Kerala'),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => UserViewModel(repo, locationService: locationService),
+        child: ScreenUtilInit(
+          designSize: const Size(411.43, 911.24),
+          builder: (_, _) => const MaterialApp(home: HomeScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Database read error'), findsWidgets);
+
+    repo.shouldFail = false;
+    await tester.tap(find.text('Retry').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Martin Dokidis'), findsOneWidget);
   });
 }

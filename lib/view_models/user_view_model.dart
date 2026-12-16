@@ -32,6 +32,7 @@ class UserViewModel extends ChangeNotifier {
   bool _isLoadingLocation = false;
   LocationIssue? _locationIssue;
   String? _errorMessage;
+  String? _listErrorMessage;
 
   List<AppUser> get users => List.unmodifiable(_users);
   bool get isLoading => _isLoading;
@@ -43,6 +44,9 @@ class UserViewModel extends ChangeNotifier {
   bool get isLoadingLocation => _isLoadingLocation;
   LocationIssue? get locationIssue => _locationIssue;
   String? get errorMessage => _errorMessage;
+  String? get listErrorMessage => _listErrorMessage;
+  bool get hasActiveFilters =>
+      _searchQuery.trim().isNotEmpty || _ageFilter != AgeFilter.all;
 
   Future<void> loadCurrentLocation() async {
     if (_isLoadingLocation) return;
@@ -81,6 +85,7 @@ class UserViewModel extends ChangeNotifier {
   Future<void> loadInitialUsers() async {
     _isLoading = true;
     _errorMessage = null;
+    _listErrorMessage = null;
     _currentPage = 0;
     _hasMore = true;
     notifyListeners();
@@ -98,7 +103,9 @@ class UserViewModel extends ChangeNotifier {
       _hasMore = batch.length == AppConstants.pageSize;
       _currentPage = 1;
     } catch (e) {
-      _errorMessage = ErrorHandler.getMessage(e);
+      final message = ErrorHandler.getMessage(e);
+      _errorMessage = message;
+      _listErrorMessage = message;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -138,6 +145,12 @@ class UserViewModel extends ChangeNotifier {
   Future<void> setAgeFilter(AgeFilter filter) async {
     if (_ageFilter == filter) return;
     _ageFilter = filter;
+    await loadInitialUsers();
+  }
+
+  Future<void> clearFilters() async {
+    _searchQuery = '';
+    _ageFilter = AgeFilter.all;
     await loadInitialUsers();
   }
 
