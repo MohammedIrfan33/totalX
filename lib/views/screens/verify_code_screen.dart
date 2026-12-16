@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:totalx/core/constants/app_colors.dart';
+import 'package:totalx/core/constants/app_strings.dart';
+import 'package:totalx/core/routes/app_router.dart';
 import 'package:totalx/core/utils/validators.dart';
+import 'package:totalx/view_models/auth_view_model.dart';
 import 'package:totalx/views/widgets/app_button.dart';
 import 'package:totalx/views/widgets/auth_layout.dart';
 import 'package:totalx/views/widgets/otp_field.dart';
@@ -10,16 +14,16 @@ import 'package:totalx/views/widgets/otp_field.dart';
 class VerifyCodeScreen extends StatefulWidget {
   const VerifyCodeScreen({
     super.key,
-    required this.countryCode,
-    required this.phoneNumber,
-    required this.onVerify,
-    required this.onResend,
+    this.countryCode,
+    this.phoneNumber,
+    this.onVerify,
+    this.onResend,
   });
 
-  final String countryCode;
-  final String phoneNumber;
-  final ValueChanged<String> onVerify;
-  final VoidCallback onResend;
+  final String? countryCode;
+  final String? phoneNumber;
+  final ValueChanged<String>? onVerify;
+  final VoidCallback? onResend;
 
   @override
   State<VerifyCodeScreen> createState() => _VerifyCodeScreenState();
@@ -38,22 +42,67 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     super.dispose();
   }
 
-  String get _maskedPhone {
-    final number = widget.phoneNumber;
-    final last = number.substring((number.length - 4).clamp(0, number.length));
-    return '${widget.countryCode} (•••) •••-$last';
+  String _maskedPhone(String countryCode, String phoneNumber) {
+    final last = phoneNumber
+        .substring((phoneNumber.length - 4).clamp(0, phoneNumber.length));
+    return '$countryCode (•••) •••-$last.';
   }
 
-  void _verify() {
-    if (Validators.isValidOtp(_code.text, length: _length)) {
-      widget.onVerify(_code.text);
+  Future<void> _verify() async {
+    if (!Validators.isValidOtp(_code.text, length: _length)) return;
+
+    if (widget.onVerify != null) {
+      widget.onVerify!(_code.text);
+      return;
+    }
+
+    final auth = context.read<AuthViewModel>();
+    final success = await auth.verifyOtp(_code.text);
+    if (!mounted) return;
+
+    if (success) {
+      context.go(AppRoutes.home);
+    } else if (auth.errorMessage != null) {
+      _showSnackBar(auth.errorMessage!, onRetry: _verify);
+      auth.clearError();
     }
   }
 
-  void _resend() {
+  Future<void> _resend() async {
     _code.clear();
     _focus.requestFocus();
-    widget.onResend();
+
+    if (widget.onResend != null) {
+      widget.onResend!();
+      return;
+    }
+
+    final auth = context.read<AuthViewModel>();
+    final success = await auth.resendOtp();
+    if (!mounted) return;
+
+    if (success) {
+      _showSnackBar(AppStrings.otpResentSuccess);
+    } else if (auth.errorMessage != null) {
+      _showSnackBar(auth.errorMessage!, onRetry: _resend);
+      auth.clearError();
+    }
+  }
+
+  void _showSnackBar(String message, {VoidCallback? onRetry}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: onRetry == null
+              ? null
+              : SnackBarAction(
+                  label: AppStrings.retry,
+                  onPressed: onRetry,
+                ),
+        ),
+      );
   }
 
   void _goBack() {
@@ -62,6 +111,12 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isUsingProvider = widget.onVerify == null;
+    final auth = isUsingProvider ? context.watch<AuthViewModel>() : null;
+    final isLoading = auth?.isLoading ?? false;
+    final countryCode = widget.countryCode ?? auth?.countryCode ?? '+91';
+    final phoneNumber = widget.phoneNumber ?? auth?.phoneNumber ?? '';
+
     return AuthLayout(
       leading: _BackButton(onPressed: _goBack),
       step: 2,
@@ -70,7 +125,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
         Text('Enter verification code', style: AuthText.title),
         SizedBox(height: 8.h),
         Text('We sent a 6-digit code to', style: AuthText.body),
-        Text('$_maskedPhone.', style: AuthText.label),
+        Text(_maskedPhone(countryCode, phoneNumber), style: AuthText.label),
         SizedBox(height: 7.h),
         _LinkButton(
           label: 'Edit number',
@@ -83,18 +138,20 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
           controller: _code,
           focusNode: _focus,
           length: _length,
-          onSubmitted: (_) => _verify(),
+          onSubmitted: (_) => isLoading ? null : _verify(),
         ),
         SizedBox(height: 18.h),
         // Only the button rebuilds while typing.
         ValueListenableBuilder(
           valueListenable: _code,
-          builder: (context, value, _) => AppButton(
-            label: 'Verify code',
-            onPressed: Validators.isValidOtp(value.text, length: _length)
-                ? _verify
-                : null,
-          ),
+          builder: (context, value, _) {
+            final canVerify =
+                !isLoading && Validators.isValidOtp(value.text, length: _length);
+            return AppButton(
+              label: isLoading ? 'Verifying...' : 'Verify code',
+              onPressed: canVerify ? _verify : null,
+            );
+          },
         ),
         SizedBox(height: 22.h),
         SizedBox(
@@ -105,7 +162,10 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
             spacing: 7.w,
             children: [
               Text('Didn’t get a code?', style: AuthText.body),
-              _LinkButton(label: 'Resend code', onPressed: _resend),
+              _LinkButton(
+                label: 'Resend code',
+                onPressed: isLoading ? null : _resend,
+              ),
             ],
           ),
         ),
@@ -142,7 +202,7 @@ class _LinkButton extends StatelessWidget {
   const _LinkButton({required this.label, required this.onPressed});
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

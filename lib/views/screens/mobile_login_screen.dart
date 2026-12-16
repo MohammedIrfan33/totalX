@@ -1,8 +1,13 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:totalx/core/constants/app_colors.dart';
+import 'package:totalx/core/constants/app_strings.dart';
+import 'package:totalx/core/routes/app_router.dart';
 import 'package:totalx/core/utils/validators.dart';
+import 'package:totalx/view_models/auth_view_model.dart';
 import 'package:totalx/views/widgets/app_button.dart';
 import 'package:totalx/views/widgets/icon_tile.dart';
 import 'package:totalx/views/widgets/phone_field.dart';
@@ -11,14 +16,14 @@ import 'package:totalx/views/widgets/step_badge.dart';
 class MobileLoginScreen extends StatefulWidget {
   const MobileLoginScreen({
     super.key,
-    required this.onSendCode,
+    this.onSendCode,
     this.onCountryTap,
     this.onCountryChanged,
     this.countryCode = '+91',
   });
 
-  /// Receives the country code and number together, e.g. +919876543210.
-  final ValueChanged<String> onSendCode;
+  /// Optional override for isolated widget testing.
+  final ValueChanged<String>? onSendCode;
   final VoidCallback? onCountryTap;
   final ValueChanged<String>? onCountryChanged;
   final String countryCode;
@@ -76,20 +81,56 @@ class _MobileLoginScreenState extends State<MobileLoginScreen> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final error = Validators.validatePhone(_phone.text);
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
-      );
+      _showErrorSnackBar(error);
       return;
     }
     FocusScope.of(context).unfocus();
-    widget.onSendCode('$_countryCode${_phone.text.trim()}');
+
+    if (widget.onSendCode != null) {
+      widget.onSendCode!('$_countryCode${_phone.text.trim()}');
+      return;
+    }
+
+    final auth = context.read<AuthViewModel>();
+    final success = await auth.sendOtp(
+      countryCode: _countryCode,
+      phoneNumber: _phone.text.trim(),
+    );
+
+    if (!mounted) return;
+    if (success) {
+      context.push(AppRoutes.verifyCode);
+    } else if (auth.errorMessage != null) {
+      _showErrorSnackBar(auth.errorMessage!, onRetry: _submit);
+      auth.clearError();
+    }
+  }
+
+  void _showErrorSnackBar(String message, {VoidCallback? onRetry}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: onRetry == null
+              ? null
+              : SnackBarAction(
+                  label: AppStrings.retry,
+                  onPressed: onRetry,
+                ),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = widget.onSendCode == null
+        ? context.watch<AuthViewModel>().isLoading
+        : false;
+
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
       body: SafeArea(
@@ -153,10 +194,13 @@ class _MobileLoginScreenState extends State<MobileLoginScreen> {
                 controller: _phone,
                 countryCode: _countryCode,
                 onCountryTap: _pickCountry,
-                onSubmitted: (_) => _submit(),
+                onSubmitted: (_) => isLoading ? null : _submit(),
               ),
               SizedBox(height: 18.h),
-              AppButton(label: 'Send code', onPressed: _submit),
+              AppButton(
+                label: isLoading ? 'Sending...' : 'Send code',
+                onPressed: isLoading ? null : _submit,
+              ),
             ],
           ),
         ),

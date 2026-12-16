@@ -1,15 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:totalx/core/services/msg91_auth_service.dart';
 import 'package:totalx/main.dart';
+import 'package:totalx/views/screens/home_screen.dart';
 import 'package:totalx/views/screens/mobile_login_screen.dart';
 import 'package:totalx/views/screens/verify_code_screen.dart';
 import 'package:totalx/views/screens/welcome_screen.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets(
-      'navigates from WelcomeScreen to MobileLoginScreen to VerifyCodeScreen',
+      'navigates Welcome -> MobileLogin -> VerifyCode -> Home using AuthViewModel',
       (tester) async {
-    await tester.pumpWidget(const MyApp());
+    final mockService = Msg91AuthService(
+      widgetId: 'test_widget',
+      authKey: 'test_key',
+      initializeWidget: (_, _) {},
+      sendOtpCall: (_) async => {'type': 'success', 'message': 'req_123'},
+      verifyOtpCall: (_) async => {'type': 'success'},
+    );
+
+    await tester.pumpWidget(MyApp(authService: mockService));
     await tester.pumpAndSettle();
 
     expect(find.byType(WelcomeScreen), findsOneWidget);
@@ -29,5 +44,14 @@ void main() {
 
     expect(find.byType(VerifyCodeScreen), findsOneWidget);
     expect(find.text('+91 (•••) •••-1234.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    final verifyButton = find.text('Verify code');
+    await tester.ensureVisible(verifyButton);
+    await tester.tap(verifyButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 }
